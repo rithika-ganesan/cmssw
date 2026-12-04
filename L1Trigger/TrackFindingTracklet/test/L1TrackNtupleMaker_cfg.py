@@ -60,7 +60,7 @@ process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 # input and output
 ############################################################
 
-process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(5))
+process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(1))
 
 #--- To use MCsamples scripts, defining functions get*data*() for easy MC access,
 #--- follow instructions in https://github.com/cms-L1TK/MCsamples
@@ -100,6 +100,13 @@ elif GEOMETRY == "D121":
   # ttbar + 200PU
   inputMC = ['/store/relval/CMSSW_20_0_0_pre1/RelValTTbar_14TeV/GEN-SIM-DIGI-RAW/PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU-v1/2590000/0033230b-a131-453a-95c0-fe14d5027d1f.root']
   
+#   # g g H + 200 PU
+#   #dataName = "/HiddenGluGluH_mH-125_Phi-15_ctau-1000_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-DIGI_200X_mcRun4_realistic_v1-v1/GEN-SIM-DIGI-RAW"
+#   dataName="/HiddenGluGluH_mH-125_Phi-15_ctau-10_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-DIGI_200X_mcRun4_realistic_v1-v1/GEN-SIM-DIGI-RAW"
+#   inputMC=getCMSdata(dataName)
+
+
+
   # ttbar + 0PU
   #inputMC = ['/store/relval/CMSSW_20_0_0_pre1/RelValTTbar_14TeV/GEN-SIM-DIGI-RAW/150X_mcRun4_realistic_v1_STD_RegeneratedGS_D121_noPU-v1/2590000/0a33391d-2eb7-45fe-98fe-ca7b70a785c4.root']  
   

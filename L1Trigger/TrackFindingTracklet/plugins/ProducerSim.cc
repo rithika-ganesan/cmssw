@@ -106,9 +106,9 @@ namespace trklet {
       return l < r;
     };
     std::sort(ttTrackRefs.begin(), ttTrackRefs.end(), order);
-    // edm::LogVerbatim("Tracklet") << "DRINFO: " << "initialSize=" << ttTrackRefs.size();
 
-    edm::LogVerbatim("Tracklet") << "Number of tracks before duplicate removal: " << " finalSize=" << ttTrackRefs.size();
+    // edm::LogVerbatim("Tracklet") << "From ProducerSim: ";
+    // edm::LogVerbatim("Tracklet") << "Number of tracks before duplicate removal: " << ttTrackRefs.size();
 
 
 
@@ -127,38 +127,38 @@ namespace trklet {
     //   edm::LogVerbatim("Tracklet") << "STUB INDEX PRINT: " << myStubRef->getDetId();
     // }
 
-    // perform duplicate removal
-    auto equalEnough = [this](const TTTrackRef& lhs, const TTTrackRef& rhs) {
-      std::vector<TTStubRef> l = lhs->getStubRefs();
-      std::vector<TTStubRef> r = rhs->getStubRefs();
-      std::sort(l.begin(), l.end());
-      std::sort(r.begin(), r.end());
-      std::vector<TTStubRef> same;
-      same.reserve(std::min(l.size(), r.size()));
-      std::set_intersection(l.begin(), l.end(), r.begin(), r.end(), std::back_inserter(same));
-      return static_cast<int>(same.size()) >= setup_->drMinIdenticalStubs();
-    };
-    std::vector<TTTrackRef*> ptrs;
-    ptrs.reserve(ttTrackRefs.size());
-    auto toPtr = [](TTTrackRef& ref) { return &ref; };
-    std::transform(ttTrackRefs.begin(), ttTrackRefs.end(), std::back_inserter(ptrs), toPtr);
-    for (int i = 0; i < static_cast<int>(ptrs.size()); i++) {
-      TTTrackRef* master = ptrs[i];
-      if (!master)
-        continue;
-      for (int j = i + 1; j < static_cast<int>(ptrs.size()); j++) {
-        TTTrackRef*& slave = ptrs[j];
-        if (!slave)
-          continue;
-        if (equalEnough(*master, *slave))
-          slave = nullptr;
-      }
-    }
-    for (int i = static_cast<int>(ptrs.size()) - 1; i >= 0; i--)
-      if (!ptrs[i])
-        ttTrackRefs.erase(std::next(ttTrackRefs.begin(), i));
+    // // perform duplicate removal
+    // auto equalEnough = [this](const TTTrackRef& lhs, const TTTrackRef& rhs) {
+    //   std::vector<TTStubRef> l = lhs->getStubRefs();
+    //   std::vector<TTStubRef> r = rhs->getStubRefs();
+    //   std::sort(l.begin(), l.end());
+    //   std::sort(r.begin(), r.end());
+    //   std::vector<TTStubRef> same;
+    //   same.reserve(std::min(l.size(), r.size()));
+    //   std::set_intersection(l.begin(), l.end(), r.begin(), r.end(), std::back_inserter(same));
+    //   return static_cast<int>(same.size()) >= setup_->drMinIdenticalStubs();
+    // };
+    // std::vector<TTTrackRef*> ptrs;
+    // ptrs.reserve(ttTrackRefs.size());
+    // auto toPtr = [](TTTrackRef& ref) { return &ref; };
+    // std::transform(ttTrackRefs.begin(), ttTrackRefs.end(), std::back_inserter(ptrs), toPtr);
+    // for (int i = 0; i < static_cast<int>(ptrs.size()); i++) {
+    //   TTTrackRef* master = ptrs[i];
+    //   if (!master)
+    //     continue;
+    //   for (int j = i + 1; j < static_cast<int>(ptrs.size()); j++) {
+    //     TTTrackRef*& slave = ptrs[j];
+    //     if (!slave)
+    //       continue;
+    //     if (equalEnough(*master, *slave))
+    //       slave = nullptr;
+    //   }
+    // }
+    // for (int i = static_cast<int>(ptrs.size()) - 1; i >= 0; i--)
+    //   if (!ptrs[i])
+    //     ttTrackRefs.erase(std::next(ttTrackRefs.begin(), i));
 
-    edm::LogVerbatim("Tracklet") << "Number of tracks after duplicate removal: " << ttTrackRefs.size();
+    // edm::LogVerbatim("Tracklet") << "Number of tracks after duplicate removal: " << ttTrackRefs.size();
     // perform KF
     tt::TTTracks ttTracks;
     ttTracks.reserve(ttTrackRefs.size());
@@ -169,6 +169,7 @@ namespace trklet {
       const double cot = ttTrackRef->tanL();
       const std::vector<TTStubRef>& ttStubRefs = ttTrackRef->getStubRefs();
       const int size = ttStubRefs.size();
+      std::cout << "Track " << " bend chi2 vals = " << ttTrackRef->getBendChi2() << std::endl;
       std::vector<std::vector<TTStubRef>> permutations;
       permutations.reserve(nPer_[size - setup_->kfMinLayers()]);
       for (int nStubs = setup_->kfMinLayers(); nStubs <= size; nStubs++) {
@@ -327,13 +328,19 @@ namespace trklet {
           ttTrack, setup_->trackerGeometry(), setup_->trackerTopology(), setup_->sysBField(), setup_->simNPar()));
       ttTrack.setTrackWordBits();
     }
-    // no KF
+    // // no KF
     // tt::TTTracks ttTracks;
     // ttTracks.reserve(ttTrackRefs.size());
     // for (const TTTrackRef& ttTrackRef : ttTrackRefs)
     //   ttTracks.emplace_back(*ttTrackRef);   // copy-construct from the input track
     // store products
-    edm::LogVerbatim("Tracklet") << "Number of tracks after KF: " << " finalSize=" << ttTracks.size();
+    // edm::LogVerbatim("Tracklet") << "Number of tracks after KF: " << ttTracks.size() << "\n";
+    // Print chi2 of the first few tracks (up to 10, or fewer if the vector is smaller)
+    const std::size_t nPrint = std::min<std::size_t>(10, ttTracks.size());
+    for (std::size_t index = 0; index < nPrint; ++index) {
+      std::cout << "Track " << index << " chi2 = " << ttTracks.at(index).chi2() << std::endl;
+    }
+
     iEvent.emplace(edPutTokenTracks_, std::move(ttTracks));
   }
 

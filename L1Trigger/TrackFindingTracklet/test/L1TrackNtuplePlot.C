@@ -188,6 +188,7 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
   vector<float>* trk_eta;
   vector<float>* trk_phi;
   vector<float>* trk_z0;
+  vector<float>* trk_d0;
   vector<float>* trk_chi2;
   vector<float>* trk_chi2_dof;
   vector<float>* trk_chi2rphi;
@@ -253,6 +254,7 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
   TBranch* b_trk_eta;
   TBranch* b_trk_phi;
   TBranch* b_trk_z0;
+  TBranch* b_trk_d0;
   TBranch* b_trk_chi2;
   TBranch* b_trk_chi2_dof;
   TBranch* b_trk_chi2rphi;
@@ -318,6 +320,7 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
   trk_eta = 0;
   trk_phi = 0;
   trk_z0 = 0;
+  trk_d0 = 0;
   trk_chi2 = 0;
   trk_chi2_dof = 0;
   trk_chi2rphi = 0;
@@ -387,6 +390,7 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
   tree->SetBranchAddress("trk_pt", &trk_pt, &b_trk_pt);
   tree->SetBranchAddress("trk_eta", &trk_eta, &b_trk_eta);
   tree->SetBranchAddress("trk_phi", &trk_phi, &b_trk_phi);
+  tree->SetBranchAddress("trk_d0", &trk_d0, &b_trk_d0);
   tree->SetBranchAddress("trk_z0", &trk_z0, &b_trk_z0);
   tree->SetBranchAddress("trk_chi2", &trk_chi2, &b_trk_chi2);
   tree->SetBranchAddress("trk_chi2_dof", &trk_chi2_dof, &b_trk_chi2_dof);
@@ -720,9 +724,11 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
   // total track rates
 
   TH1F* h_trk_all_vspt = new TH1F("trk_all_vspt", ";Track p_{T} [GeV]; ", 50, 0, 25);
+  TH1F* h_trk_all_vsd0 = new TH1F("trk_all_vsd0", ";Track d_{0} [cm]; ", 20, -10, 10);
   TH1F* h_trk_genuine_vspt = new TH1F("trk_genuine_vspt", ";Track p_{T} [GeV]; ", 50, 0, 25);
   TH1F* h_trk_fake_vspt = new TH1F("trk_fake_vspt", ";Track p_{T} [GeV]; ", 50, 0, 25);
   TH1F* h_trk_duplicate_vspt = new TH1F("trk_duplicate_vspt", ";Track p_{T} [GeV]; ", 50, 0, 25);
+  TH1F* h_trk_duplicate_vsd0 = new TH1F("trk_duplicate_vsd0", ";Track d_{0} [cm]; ", 20, -10, 10);
   TH1F* h_tp_vspt = new TH1F("tp_vspt", ";TP p_{T} [GeV]; ", 50, 0, 25);
 
   TH1F* h_trk_all_vsseed = new TH1F("trk_all_seed", ";Seed type; ", 15, -0.5, 14.5);
@@ -1173,6 +1179,7 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
         ntrk_pt2++;
         ntrkevt_pt2++;
         h_trk_all_vspt->Fill(trk_pt->at(it));
+        h_trk_all_vsd0->Fill(trk_d0->at(it));
         h_trk_all_vsseed->Fill(trk_seed->at(it));
         if (trk_genuine->at(it) == 1) {
           ntrk_genuine_pt2++;
@@ -1276,6 +1283,7 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
             if (matchtrk_pt->at(it) > 2.0 && std::abs(matchtrk_eta->at(it)) < TP_maxEta) {
               ntp_ndupmatch_pt2++;
               h_trk_duplicate_vspt->Fill(matchtrk_pt->at(it));
+              h_trk_duplicate_vsd0->Fill(matchtrk_d0->at(it));
             }
           }
         }
@@ -3499,9 +3507,11 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
   // "fake rates"
 
   h_trk_all_vspt->Sumw2();
+  h_trk_all_vsd0->Sumw2();
   h_trk_genuine_vspt->Sumw2();
   h_trk_fake_vspt->Sumw2();
   h_trk_duplicate_vspt->Sumw2();
+  h_trk_duplicate_vsd0->Sumw2();
   h_tp_vspt->Sumw2();
 
   // fraction of not genuine tracks
@@ -3529,17 +3539,43 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
   h_duplicatefrac_pt->GetYaxis()->SetTitle("Duplicate fraction");
   h_duplicatefrac_pt->Divide(h_trk_duplicate_vspt, h_trk_all_vspt, 1.0, 1.0, "B");
 
+  std::cout << "Number of entries in h_trk_duplicate_vspt: " << h_trk_duplicate_vspt->GetEntries() << std::endl;
+  std::cout << "Number of entries in h_trk_all_vspt: " << h_trk_all_vspt->GetEntries() << std::endl;
+
+  // std::cout << "Number of entries in h_trk_duplicate_vsd0: " << h_trk_duplicate_vsd0->GetEntries() << std::endl;
+  // std::cout << "Number of entries in h_trk_all_vsd0: " << h_trk_all_vsd0->GetEntries() << std::endl;
+
   h_duplicatefrac_pt->Write();
   h_duplicatefrac_pt->Draw();
   c.SaveAs(DIR + type + "_duplicatefrac.pdf");
+
+  h_trk_duplicate_vsd0->Write();
+  h_trk_duplicate_vsd0->Draw();
+  c.SaveAs(DIR + type + "_duplicates_vsd0.pdf");
+
+  h_trk_all_vsd0->Write();
+  h_trk_all_vsd0->Draw();
+  c.SaveAs(DIR + type + "_all_vsd0.pdf");
+
+  // fraction of DUPLICATE tracks (genuine and not matched)
+  TH1F* h_duplicatefrac_d0 = (TH1F*)h_trk_duplicate_vsd0->Clone();
+  h_duplicatefrac_d0->SetName("duplicatefrac_d0");
+  h_duplicatefrac_d0->GetYaxis()->SetTitle("Duplicate fraction");
+  h_duplicatefrac_d0->Divide(h_trk_duplicate_vsd0, h_trk_all_vsd0, 1.0, 1.0, "B");
+
+  h_duplicatefrac_d0->Write();
+  h_duplicatefrac_d0->Draw();
+  c.SaveAs(DIR + type + "_duplicatefrac_d0.pdf");
 
   // ---------------------------------------------------------------------------------------------------------
   // total track rates vs pt
 
   h_trk_all_vspt->Scale(1.0 / nevt);
+  h_trk_all_vsd0->Scale(1.0 / nevt);
   h_trk_genuine_vspt->Scale(1.0 / nevt);
   h_trk_fake_vspt->Scale(1.0 / nevt);
   h_trk_duplicate_vspt->Scale(1.0 / nevt);
+  h_trk_duplicate_vsd0->Scale(1.0 / nevt);
   h_tp_vspt->Scale(1.0 / nevt);
 
   h_tp_vspt->GetYaxis()->SetTitle("Tracks / event");
@@ -3553,6 +3589,9 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
   h_trk_duplicate_vspt->SetLineColor(8);
   h_trk_duplicate_vspt->SetLineStyle(2);
 
+  h_trk_duplicate_vsd0->SetLineColor(8);
+  h_trk_duplicate_vsd0->SetLineStyle(2);
+
   float max = h_tp_vspt->GetMaximum();
   if (h_trk_all_vspt->GetMaximum() > max)
     max = h_trk_all_vspt->GetMaximum();
@@ -3565,9 +3604,11 @@ void L1TrackNtuplePlot(TString inputRootFile = "L1TrkNtuple",
   //h_trk_duplicate_vspt->Draw("same,hist");
 
   h_trk_all_vspt->Write();
+  h_trk_all_vsd0->Write();
   h_trk_genuine_vspt->Write();
   h_trk_fake_vspt->Write();
   h_trk_duplicate_vspt->Write();
+  h_trk_duplicate_vsd0->Write();
   h_tp_vspt->Write();
 
   char txt[500];

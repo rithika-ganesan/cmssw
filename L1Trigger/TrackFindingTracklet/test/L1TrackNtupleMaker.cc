@@ -1307,6 +1307,13 @@ void L1TrackNtupleMaker::analyze(const edm::Event& iEvent, const edm::EventSetup
         edm::LogVerbatim("Tracklet") << *iterL1Track;
       }
 
+      // print pointer
+      auto tptr = l1track_ptr.get();
+      std::ostringstream tss;
+      tss << tptr;
+      std::string tptr_string = tss.str();
+      // edm::LogVerbatim("Tracklet") << "Track pointer: " << tptr_string;
+
       float tmp_trk_pt = iterL1Track->pt();
       float tmp_trk_eta = iterL1Track->eta();
       float tmp_trk_phi = iterL1Track->phi();
@@ -1872,6 +1879,8 @@ void L1TrackNtupleMaker::analyze(const edm::Event& iEvent, const edm::EventSetup
 
     std::vector<edm::Ptr<TTTrack<Ref_Phase2TrackerDigi_>>> matchedTracks =
         MCTruthTTTrackHandle->findTTTrackPtrs(tp_ptr);
+
+    // edm::LogVerbatim("Tracklet") << "TP index " << this_tp << ", nMatchedTracks=" << matchedTracks.size();
 
     int nMatch = 0;
     int i_track = -1;

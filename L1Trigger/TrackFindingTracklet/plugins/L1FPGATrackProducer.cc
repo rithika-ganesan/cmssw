@@ -405,8 +405,12 @@ void L1FPGATrackProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
 
   // MC truth association maps
   edm::Handle<TTClusterAssociationMap<Ref_Phase2TrackerDigi_>> MCTruthTTClusterHandle;
+
+  std::cout << "check 1" << std::endl; 
   if (readMoreMcTruth_) {
     iEvent.getByToken(getTokenTTClusterMCTruth_, MCTruthTTClusterHandle);
+
+    std::cout << "check 2" << std::endl; 
 
     ////////////////////////////////////////////////
     /// LOOP OVER TRACKING PARTICLES & GET SIMTRACKS
@@ -414,7 +418,9 @@ void L1FPGATrackProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
     int ntps = 1;  //count from 1 ; 0 will mean invalid
 
     int this_tp = 0;
+    
     if (readMoreMcTruth_) {
+      std::cout << "check 3" << std::endl; 
       for (const auto& iterTP : *TrackingParticleHandle) {
         edm::Ptr<TrackingParticle> tp_ptr(TrackingParticleHandle, this_tp);
         this_tp++;
@@ -446,7 +452,11 @@ void L1FPGATrackProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
         ntps++;
 
       }  //end loop over TPs
+
+      std::cout << "N_tps: " << this_tp << ", w cluster: " << ntps << std::endl; 
     }
+
+
 
   }  // end if (readMoreMcTruth_)
 
