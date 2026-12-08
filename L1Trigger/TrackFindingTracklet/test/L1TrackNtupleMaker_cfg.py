@@ -10,6 +10,7 @@
 import FWCore.ParameterSet.Config as cms
 import FWCore.Utilities.FileUtils as FileUtils
 import os
+import sys
 process = cms.Process("L1TrackNtuple")
 
 ############################################################
@@ -60,7 +61,7 @@ process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 # input and output
 ############################################################
 
-process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(1))
+process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(10))
 
 #--- To use MCsamples scripts, defining functions get*data*() for easy MC access,
 #--- follow instructions in https://github.com/cms-L1TK/MCsamples
@@ -98,14 +99,48 @@ elif GEOMETRY == "D121":
  
 
   # ttbar + 200PU
-  inputMC = ['/store/relval/CMSSW_20_0_0_pre1/RelValTTbar_14TeV/GEN-SIM-DIGI-RAW/PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU-v1/2590000/0033230b-a131-453a-95c0-fe14d5027d1f.root']
+#   inputMC = ['/store/relval/CMSSW_20_0_0_pre1/RelValTTbar_14TeV/GEN-SIM-DIGI-RAW/PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU-v1/2590000/0033230b-a131-453a-95c0-fe14d5027d1f.root']
   
 #   # g g H + 200 PU
-#   #dataName = "/HiddenGluGluH_mH-125_Phi-15_ctau-1000_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-DIGI_200X_mcRun4_realistic_v1-v1/GEN-SIM-DIGI-RAW"
-#   dataName="/HiddenGluGluH_mH-125_Phi-15_ctau-10_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-DIGI_200X_mcRun4_realistic_v1-v1/GEN-SIM-DIGI-RAW"
-#   inputMC=getCMSdata(dataName)
+#   dataName = "/HiddenGluGluH_mH-125_Phi-15_ctau-1000_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-DIGI_200X_mcRun4_realistic_v1-v1/GEN-SIM-DIGI-RAW"
 
+#   dataSets = {
+#     "125-15-100-b": "/HiddenGluGluH_mH-125_Phi-15_ctau-100_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-15-100-c": "/HiddenGluGluH_mH-125_Phi-15_ctau-100_cccc_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-15-1-u": "/HiddenGluGluH_mH-125_Phi-15_ctau-1_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-15-10-u": "/HiddenGluGluH_mH-125_Phi-15_ctau-10_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-15-50-u": "/HiddenGluGluH_mH-125_Phi-15_ctau-50_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-15-100-u": "/HiddenGluGluH_mH-125_Phi-15_ctau-100_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-15-500-u": "/HiddenGluGluH_mH-125_Phi-15_ctau-500_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-15-1000-u": "/HiddenGluGluH_mH-125_Phi-15_ctau-1000_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-15-50-b": "/HiddenGluGluH_mH-125_Phi-15_ctau-50_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-30-50-b": "/HiddenGluGluH_mH-125_Phi-30_ctau-50_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+#     "125-60-50-b": "/HiddenGluGluH_mH-125_Phi-60_ctau-50_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW"
+#   }
 
+  dataSets = {
+    "125-15-50-u": "/HiddenGluGluH_mH-125_Phi-15_ctau-50_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "125-15-50-b": "/HiddenGluGluH_mH-125_Phi-15_ctau-50_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "125-15-100-u": "/HiddenGluGluH_mH-125_Phi-15_ctau-100_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "125-15-100-b": "/HiddenGluGluH_mH-125_Phi-15_ctau-100_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "125-60-50-u": "/HiddenGluGluH_mH-125_Phi-60_ctau-50_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "125-60-50-b": "/HiddenGluGluH_mH-125_Phi-60_ctau-50_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "125-60-100-u": "/HiddenGluGluH_mH-125_Phi-60_ctau-100_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "125-60-100-b": "/HiddenGluGluH_mH-125_Phi-60_ctau-100_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "250-15-50-u": "/HiddenGluGluH_mH-250_Phi-15_ctau-50_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "250-15-50-b": "/HiddenGluGluH_mH-250_Phi-15_ctau-50_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "250-15-100-u": "/HiddenGluGluH_mH-250_Phi-15_ctau-100_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "250-15-100-b": "/HiddenGluGluH_mH-250_Phi-15_ctau-100_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "250-60-50-u": "/HiddenGluGluH_mH-250_Phi-60_ctau-50_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "250-60-50-b": "/HiddenGluGluH_mH-250_Phi-60_ctau-50_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "250-60-100-u": "/HiddenGluGluH_mH-250_Phi-60_ctau-100_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
+    "250-60-100-b": "/HiddenGluGluH_mH-250_Phi-60_ctau-100_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW"
+  }
+    
+  
+  myData = sys.argv[1]
+  dataName=dataSets[myData]
+  inputMC=getCMSdata(dataName)
 
   # ttbar + 0PU
   #inputMC = ['/store/relval/CMSSW_20_0_0_pre1/RelValTTbar_14TeV/GEN-SIM-DIGI-RAW/150X_mcRun4_realistic_v1_STD_RegeneratedGS_D121_noPU-v1/2590000/0a33391d-2eb7-45fe-98fe-ca7b70a785c4.root']  
@@ -125,7 +160,9 @@ process.source.inputCommands.append('drop  *_*TTTrack*_*_*')
 # Use skipEvents to select particular single events for test vectors
 #process.source.skipEvents = cms.untracked.uint32(11)
 
-process.TFileService = cms.Service("TFileService", fileName = cms.string('test.root'), closeFileFast = cms.untracked.bool(True))
+MY_FILE_NAME = f'L1TrackNtuple-500events-{myData}.root'
+
+process.TFileService = cms.Service("TFileService", fileName = cms.string(MY_FILE_NAME), closeFileFast = cms.untracked.bool(True))
 process.Timing = cms.Service("Timing", summaryOnly = cms.untracked.bool(True))
 
 ############################################################
