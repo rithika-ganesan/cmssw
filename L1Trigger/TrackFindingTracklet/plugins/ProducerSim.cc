@@ -187,12 +187,12 @@ namespace trklet {
       // perform track multiplexer
       tm();
       // perform duplicate removal
-      dr();
-      // perform KF
-      if (!setup_->simDontFit())
-        kf();
-      // perform TQ
-      tq();
+      // dr();
+      // // perform KF
+      // if (!setup_->simDontFit())
+      //   kf();
+      // // perform TQ
+      // tq();
       // perform tfp
       tfp(output);
     }
