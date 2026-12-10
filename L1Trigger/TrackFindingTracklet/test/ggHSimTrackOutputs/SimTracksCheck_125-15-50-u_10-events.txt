@@ -1,0 +1,8 @@
+[../test/ggHSimTrackNtuples/SimTracks_125-15-50-u_10-events.root] events=10  TPs(all)=25  TPs(signal)=25  pairs=0
+
+===== SUMMARY =====
+Match within dR = 0.001 and relPt = 1
+Total events examined:                  10
+Total SimTracks:                        25
+Candidate SIM-duplicate SimTrk pairs:   0
+No duplicate pairs found. 

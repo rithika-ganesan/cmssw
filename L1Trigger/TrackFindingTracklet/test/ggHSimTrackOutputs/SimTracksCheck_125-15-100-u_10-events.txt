@@ -1,0 +1,13 @@
+[../test/ggHSimTrackNtuples/SimTracks_125-15-100-u_10-events.root] events=10  TPs(all)=27  TPs(signal)=27  pairs=1
+
+===== SUMMARY =====
+Match within dR = 0.001 and relPt = 1
+Total events examined:                  10
+Total SimTracks:                        27
+Candidate SIM-duplicate SimTrk pairs:   1
+  -> with mismatched st_pdgid:            1 (100.0%)
+  duplicate pairs / signal SimTks:        3.704%
+
+===== DUPLICATE PAIR PROPERTIES (pt, eta, phi, pdgId) =====
+                                                            file  evt  idx_A  idx_B    pt_A   eta_A  phi_A  pdgid_A  parent_pdgid_A  status_A    vx_A    vy_A    vz_A   pt_B   eta_B  phi_B  pdgid_B  parent_pdgid_B  status_B    vx_B    vy_B    vz_B
+../test/ggHSimTrackNtuples/SimTracks_125-15-100-u_10-events.root    9      0      1 68.1201 -1.7062 2.6181      -11             -11         1 -0.0012 -0.0002 -1.1126 0.0241 -1.7063 2.6177       22             -11         1 -0.0012 -0.0002 -1.1126

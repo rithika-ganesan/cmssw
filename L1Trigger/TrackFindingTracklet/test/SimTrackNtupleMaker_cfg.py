@@ -7,7 +7,7 @@
 import FWCore.ParameterSet.Config as cms
 import argparse
 parser = argparse.ArgumentParser()
-parser.add_argument("-d", "--whichData", type=str, default="125-60-50-b")
+parser.add_argument("-d", "--dataset", "--whichData", dest="whichData", type=str, default="125-60-50-b")
 args, _ = parser.parse_known_args()
 
 process = cms.Process("TPNtuple")
@@ -46,8 +46,19 @@ dataSets = {
 "250-60-100-b": "/HiddenGluGluH_mH-250_Phi-60_ctau-100_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW"  
 }
 whichData = args.whichData
+if whichData not in dataSets:
+    parser.error(
+        f"invalid dataset '{whichData}'. Choose one of: "
+        + ", ".join(sorted(dataSets))
+    )
 dataName = dataSets[whichData]
 inputMC=getCMSdata(dataName)
+
+if len(inputMC) == 0:
+    print(f"ERROR: no files found for {dataName}. Trying local fallback...")
+    inputMC=getCMSlocaldata(dataName)
+    if len(inputMC) == 0:
+        raise RuntimeError(f"ERROR: no files found for {dataName} in local fallback either. Aborting.")
 
 process.source = cms.Source(
     "PoolSource",
