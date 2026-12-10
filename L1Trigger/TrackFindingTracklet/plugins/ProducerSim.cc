@@ -78,6 +78,9 @@ namespace trklet {
         static constexpr double chi2PenaltyForMissingHit = 9;
         return (chi20_ + chi21_) - (seed_.size() + proj_.size()) * chi2PenaltyForMissingHit;
       }
+      double GetChi2() const {
+        return chi20_;
+      }
       // recalc seed parameter, cov & chi2
       void calcSeed();
       // add projs to seed using KF update maths
@@ -208,6 +211,8 @@ namespace trklet {
     stream_.clear();
     int numTracks(0);
     int numStubs(0);
+    // edm::LogVerbatim("Tracklet") << "ProducerSim::consume: iRegion = " << iRegion << ", l1TrackCollection.size() = "
+    //                                 << l1TrackCollection.size();
     for (const L1Track& l1Track : l1TrackCollection) {
       if (static_cast<int>(l1Track.phiSector()) != iRegion)
         continue;
@@ -233,8 +238,10 @@ namespace trklet {
         else
           track->seed_.push_back(stub);
       }
+      // edm::LogVerbatim("Tracklet") << "Track chi2 before: " << track->GetChi2();
       // recalc seed parameter, cov & chi2
       track->calcSeed();
+      // edm::LogVerbatim("Tracklet") << "Track chi2 after: " << track->GetChi2();
     }
   }
 

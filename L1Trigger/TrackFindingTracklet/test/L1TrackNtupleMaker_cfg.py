@@ -7,14 +7,24 @@
 # optionally then be used to create histograms from this).
 ############################################################
 
+import argparse
 import FWCore.ParameterSet.Config as cms
 import FWCore.Utilities.FileUtils as FileUtils
 import os
+
+parser = argparse.ArgumentParser()
+parser.add_argument("-d", "--whichData", type=str, default="125-60-50-b")
+args, _ = parser.parse_known_args()
+
+print("arg check: ", args.whichData)
+
 process = cms.Process("L1TrackNtuple")
 
 ############################################################
 # edit options here
 ############################################################
+
+
 
 # D121 MC recommended. D110 MC can only be used if made with CMSSW_20.
 #GEOMETRY = "D110"
@@ -60,7 +70,7 @@ process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 # input and output
 ############################################################
 
-process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(10))
+process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(500))
 
 #--- To use MCsamples scripts, defining functions get*data*() for easy MC access,
 #--- follow instructions in https://github.com/cms-L1TK/MCsamples
@@ -112,8 +122,11 @@ elif GEOMETRY == "D121":
     "250-60-100-u": "/HiddenGluGluH_mH-250_Phi-60_ctau-100_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
     "250-60-100-b": "/HiddenGluGluH_mH-250_Phi-60_ctau-100_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW"  
   }
-  dataName = dataSets["125-15-50-u"]
+  whichData = args.whichData
+  dataName = dataSets[whichData]
   inputMC=getCMSdata(dataName)
+
+  print("Number of files found: ", len(inputMC))
 
 else:
 
@@ -130,7 +143,10 @@ process.source.inputCommands.append('drop  *_*TTTrack*_*_*')
 # Use skipEvents to select particular single events for test vectors
 #process.source.skipEvents = cms.untracked.uint32(11)
 
-process.TFileService = cms.Service("TFileService", fileName = cms.string('L1TrkNtuple.root'), closeFileFast = cms.untracked.bool(True))
+MY_FILE_NAME = f'ggH/500events-{whichData}.root'
+# MY_FILE_NAME = "test.root"
+
+process.TFileService = cms.Service("TFileService", fileName = cms.string(MY_FILE_NAME), closeFileFast = cms.untracked.bool(True))
 process.Timing = cms.Service("Timing", summaryOnly = cms.untracked.bool(True))
 
 ############################################################
@@ -292,6 +308,8 @@ process.ana = cms.Path(process.L1TrackNtuple)
 ############################################################
 # final schedule of what is to be run
 ############################################################
+
+print("check")
 
 # Run tracking + track associator
 process.schedule = cms.Schedule(process.dtc,process.TTTracksEmulationWithTruth,process.ana)
