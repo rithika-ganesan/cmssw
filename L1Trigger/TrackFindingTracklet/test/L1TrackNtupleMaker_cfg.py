@@ -143,7 +143,8 @@ process.source.inputCommands.append('drop  *_*TTTrack*_*_*')
 # Use skipEvents to select particular single events for test vectors
 #process.source.skipEvents = cms.untracked.uint32(11)
 
-MY_FILE_NAME = f'ggH/500events-{whichData}.root'
+# MY_FILE_NAME = f'ggH/500events-{whichData}-withDRandKF-with200bendchi2cut.root'
+MY_FILE_NAME = f'ggH/500events-{whichData}-withDRandKF-withoutbendchi2cut.root'
 # MY_FILE_NAME = "test.root"
 
 process.TFileService = cms.Service("TFileService", fileName = cms.string(MY_FILE_NAME), closeFileFast = cms.untracked.bool(True))

@@ -193,12 +193,12 @@ namespace trklet {
       cut();
       tm();
       // perform duplicate removal
-      // dr();
-      // // perform KF
-      // if (!setup_->simDontFit())
-      //   kf();
-      // // perform TQ
-      // tq();
+      dr();
+      // perform KF
+      if (!setup_->simDontFit())
+        kf();
+      // perform TQ
+      tq();
       // perform tfp
       tfp(output);
     }
@@ -229,10 +229,10 @@ namespace trklet {
     for (const L1Track& l1Track : l1TrackCollection) {
       if (static_cast<int>(l1Track.phiSector()) != iRegion)
         continue;
-      // cut on bend chi2 
-      double bendchi2 = l1Track.chi2BendRed();
-      if (bendchi2 > 200.0) 
-        continue;
+      // // cut on bend chi2 
+      // double bendchi2 = l1Track.chi2BendRed();
+      // if (bendchi2 > 200.0) 
+      //   continue;
       // save tracks
       const std::vector<int>& seedLayers = setup_->tbSeedLayers(l1Track.trackSeedType());
       tracks_.emplace_back(l1Track, setup_);
