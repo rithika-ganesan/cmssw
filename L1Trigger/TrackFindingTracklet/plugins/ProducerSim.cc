@@ -21,6 +21,7 @@
 #include <deque>
 #include <iterator>
 #include <cmath>
+#include <iostream>
 #include <numeric>
 #include "conifer.h"
 
@@ -42,6 +43,7 @@ namespace trklet {
     // recalc tracklet parameter + chi2 and cov
     void consume(const L1TrackCollection&, int);
     // perform track multiplexer
+    void cut();
     void tm();
     // perform duplicate removal
     void dr();
@@ -188,6 +190,7 @@ namespace trklet {
       // recalc tracklet parameter + chi2 and cov
       consume(input, iRegion);
       // perform track multiplexer
+      cut();
       tm();
       // perform duplicate removal
       // dr();
@@ -222,9 +225,15 @@ namespace trklet {
     stubs_.reserve(numStubs);
     tracks_.reserve(numTracks);
     stream_.reserve(numTracks);
+    edm::LogVerbatim("Tracklet") << "Num tracks: " << numTracks;
     for (const L1Track& l1Track : l1TrackCollection) {
       if (static_cast<int>(l1Track.phiSector()) != iRegion)
         continue;
+      // cut on bend chi2 
+      double bendchi2 = l1Track.chi2BendRed();
+      if (bendchi2 > 200.0) 
+        continue;
+      // save tracks
       const std::vector<int>& seedLayers = setup_->tbSeedLayers(l1Track.trackSeedType());
       tracks_.emplace_back(l1Track, setup_);
       Track* track = &tracks_.back();
@@ -233,16 +242,19 @@ namespace trklet {
         stubs_.emplace_back(ttStubRef, l1Track, setup_);
         const Stub* stub = &stubs_.back();
         const auto it = std::find(seedLayers.begin(), seedLayers.end(), stub->layerId());
+
         if (it == seedLayers.end())
           track->proj_.push_back(stub);
         else
           track->seed_.push_back(stub);
       }
-      // edm::LogVerbatim("Tracklet") << "Track chi2 before: " << track->GetChi2();
       // recalc seed parameter, cov & chi2
       track->calcSeed();
-      // edm::LogVerbatim("Tracklet") << "Track chi2 after: " << track->GetChi2();
     }
+  }
+
+  void ProducerSim::cut() {
+    std::cout << "Checkprint" << std::endl;
   }
 
   // perform track multiplexer
@@ -250,6 +262,7 @@ namespace trklet {
     std::function<bool(const Track*, const Track*)> order;
     if (setup_->simSortByChi2()) {  // proper sort after mux by chi2
       order = [](const Track* lhs, const Track* rhs) { return lhs->chi2Red() < rhs->chi2Red(); };
+      std::cout << "sim sort check" << std::endl;
     } else {  // mux by channel priority
       const std::vector<int>& muxOrder = setup_->simSeedTypeOrder();
       order = [&muxOrder](const Track* lhs, const Track* rhs) {
