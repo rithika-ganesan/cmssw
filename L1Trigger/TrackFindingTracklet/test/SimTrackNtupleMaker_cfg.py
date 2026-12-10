@@ -20,13 +20,13 @@ from Configuration.AlCa.GlobalTag import GlobalTag
 ## GT should not matter as only reding sim objects
 process.GlobalTag = GlobalTag(process.GlobalTag, '133X_mcRun4_realistic_v1', '')
 
-process.maxEvents = cms.untracked.PSet(input=cms.untracked.int32(10))
+process.maxEvents = cms.untracked.PSet(input=cms.untracked.int32(100))
 
 from MCsamples.Scripts.getCMSdata_cfi import *
 from MCsamples.Scripts.getCMSlocaldata_cfi import *
 
 
-# dataName = "/RelValDisplacedSUSY_14TeV/CMSSW_20_0_0_pre1-PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU_16Aug26-v3/GEN-SIM-DIGI-RAW"
+
 dataSets = {
 "125-15-50-u": "/HiddenGluGluH_mH-125_Phi-15_ctau-50_uuuu_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
 "125-15-50-b": "/HiddenGluGluH_mH-125_Phi-15_ctau-50_bbbb_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW",
@@ -47,11 +47,23 @@ dataSets = {
 }
 whichData = args.whichData
 if whichData not in dataSets:
-    parser.error(
-        f"invalid dataset '{whichData}'. Choose one of: "
-        + ", ".join(sorted(dataSets))
-    )
-dataName = dataSets[whichData]
+    mh = whichData[0:3]
+    mphi = whichData[4:6]
+    if len(whichData) == 11: 
+        ctau = whichData[7:9]
+    else:
+        ctau = whichData[7:10]
+    j = whichData[-1]
+    dataName = f"/HiddenGluGluH_mH-{mh}_Phi-{mphi}_ctau-{ctau}_{j}{j}{j}{j}_TuneCP5_14TeV-pythia8/Phase2Fall26DIGI-PU200_200X_mcRun4_realistic_v1-v2/GEN-SIM-DIGI-RAW"
+    # parser.error(
+    #     f"invalid dataset '{whichData}'. Choose one of: "
+    #     + ", ".join(sorted(dataSets))
+    # )
+else:
+    dataName = dataSets[whichData]
+
+dataName = "/RelValDisplacedSUSY_14TeV/CMSSW_20_0_0_pre1-PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU_16Aug26-v3/GEN-SIM-DIGI-RAW"
+print(dataName)
 inputMC=getCMSdata(dataName)
 
 if len(inputMC) == 0:
@@ -90,7 +102,7 @@ process.source = cms.Source(
 #     ),
 # )
 
-MY_FILE_NAME = f'ggHSimTrackNtuples/SimTracks_{whichData}_10-events.root'
+MY_FILE_NAME = f'ggHSimTrackNtuples/statusFiltered-SimTracks_{whichData}_10-events.root'
 
 process.TFileService = cms.Service(
     "TFileService", fileName=cms.string(MY_FILE_NAME), closeFileFast=cms.untracked.bool(True)

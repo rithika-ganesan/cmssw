@@ -122,6 +122,8 @@ void SimTrackNtupleMaker::analyze(const edm::Event& iEvent, const edm::EventSetu
   edm::Handle<std::vector<reco::GenParticle>> GenParticleHandle;
   iEvent.getByToken(GenParticleToken_, GenParticleHandle);
   
+  int my_counter = 0;
+
   for (const auto& tp : *SimTrackHandle) {
     const float tmp_st_pt = tp.momentum().pt();
     const float tmp_st_charge = tp.charge();
@@ -143,6 +145,9 @@ void SimTrackNtupleMaker::analyze(const edm::Event& iEvent, const edm::EventSetu
 
     const int tmp_st_pdgid = gp.pdgId();
     const int tmp_st_status = gp.status();
+    if (tmp_st_status == 1 || tmp_st_status == 2) continue;
+
+    my_counter++;
     
     bool proceed = false;
     if ((abs(tmp_st_pdgid) >  1000000 && 
@@ -185,11 +190,15 @@ void SimTrackNtupleMaker::analyze(const edm::Event& iEvent, const edm::EventSetu
     m_st_pdgid.push_back(tmp_st_pdgid);
     m_st_mompdgid.push_back(mom_pdgId);
     m_st_status.push_back(tmp_st_status);
+
+    std::cout << "end loop check" << std::endl;
     
 //     m_st_eventid.push_back(tp.eventId().event());
 //     m_st_bunchcrossing.push_back(tp.eventId().bunchCrossing());
 
   }  // end loop over sim tracks
+
+  std::cout << my_counter << std::endl;
   eventTree_->Fill();
 }
 
